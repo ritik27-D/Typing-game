@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Speed Test</title>
+  <style>
+    /* === Fun Background === */
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+
+    /* Quote Display Box */
+    #quote-box {
+      font-size: 20px;
+      font-weight: bold;
+      background: white;
+      color: #333;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 20px auto;
+      width: 90%;
+      max-width: 700px;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease;
+    }
+    #quote-box:hover {
+      transform: scale(1.02);
+    }
+
+    /* Input Box */
+    #input {
+      width: 90%;
+      max-width: 700px;
+      height: 120px;
+      margin: 20px 0;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+      resize: none;
+      outline: none;
+      transition: border 0.3s ease;
+    }
+    #input:focus {
+      border: 2px solid #667eea;
+    }
+
+    /* Buttons */
+    button {
+      padding: 12px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 25px;
+      background: #ff6b6b;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 10px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      background: #ff4757;
+      transform: translateY(-2px);
+    }
+
+    /* Results Card */
+    #result {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+      padding: 15px;
+      background: white;
+      color: #333;
+      border-radius: 12px;
+      display: inline-block;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s ease;
+    }
+    #result.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Progress Counter */
+    #progress {
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    /* Correct / Wrong Feedback */
+    .correct {
+      color: green;
+    }
+    .wrong {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔥 Typing Speed Challenge 🔥</h1>
+  <p>Type the sentence as fast and accurately as you can!</p>
+
+  <!-- Quote will be shown here -->
+  <div id="quote-box">Press "Start Test" to begin</div>
+
+  <!-- User types here -->
+  <textarea id="input" disabled placeholder="Type here..."></textarea><br>
+
+  <!-- Buttons -->
+  <button id="startBtn">🚀 Start Test</button>
+  <button id="restartBtn" style="display:none;">🔄 Restart</button>
+
+  <!-- Progress -->
+  <div id="progress"></div>
+
+  <!-- Results will show here -->
+  <div id="result"></div>
+
+  <script>
+    // === Quotes List ===
+    const quotes = [
+      "The quick brown fox jumps over the lazy dog",
+      "Typing fast is a useful skill for everyone",
+      "Practice makes perfect so keep on typing",
+      "JavaScript makes web pages interactive and fun",
+      "Speed and accuracy are both important in typing",
+      "Coding is just like typing but with more logic",
+      "Small daily practice leads to big improvements"
+    ];
+
+    // === Get Elements ===
+    const quoteBox = document.getElementById("quote-box");
+    const input = document.getElementById("input");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const result = document.getElementById("result");
+    const progress = document.getElementById("progress");
+
+    // === Variables ===
+    let currentQuote = "";
+    let startTime = 0;
+
+    // Pick a random quote
+    function getNewQuote() {
+      const randomIndex = Math.floor(Math.random() * quotes.length);
+      currentQuote = quotes[randomIndex];
+      quoteBox.innerHTML = currentQuote;
+    }
+
+    // Start Test
+    function startTest() {
+      getNewQuote();
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+      startTime = new Date().getTime();
+      result.innerText = "";
+      result.classList.remove("show");
+      startBtn.style.display = "none";
+      restartBtn.style.display = "inline-block";
+      progress.innerText = `0 / ${currentQuote.split(" ").length} words`;
+    }
+
+    // End Test
+    function endTest() {
+      const endTime = new Date().getTime();
+      const totalTime = (endTime - startTime) / 1000;
+
+      const typedText = input.value.trim();
+      const typedWords = typedText.split(" ");
+      const quoteWords = currentQuote.split(" ");
+
+      // Speed
+      const speed = Math.round((typedWords.length / totalTime) * 60);
+
+      // Accuracy
+      let correctWords = 0;
+      for (let i = 0; i < Math.min(typedWords.length, quoteWords.length); i++) {
+        if (typedWords[i] === quoteWords[i]) correctWords++;
+      }
+      const accuracy = Math.round((correctWords / quoteWords.length) * 100);
+
+      // Show Result
+      result.innerText = `⚡ Speed: ${speed} WPM | 🎯 Accuracy: ${accuracy}%`;
+      result.classList.add("show");
+
+      input.disabled = true;
+      input.blur();
+    }
+
+    // Events
+    startBtn.addEventListener("click", startTest);
+    restartBtn.addEventListener("click", startTest);
+
+    // Live Progress + End on Enter
+    input.addEventListener("keyup", (e) => {
+      const typedWords = input.value.trim().split(" ").length;
+      const totalWords = currentQuote.split(" ").length;
+      progress.innerText = `${typedWords} / ${totalWords} words`;
+
+      if (e.key === "Enter" || input.value.trim() === currentQuote) {
+        endTest();
+      }
+    });
+  </script>
+</body>
+</html>
